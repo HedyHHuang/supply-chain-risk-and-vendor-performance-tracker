@@ -1,0 +1,103 @@
+.bulk-order-upload {
+    padding: 0 20px 20px;
+}
+
+.bulk-upload-button {
+    width: 100%;
+    padding: 8px;
+}
+
+.bulk-upload-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.bulk-upload-content p {
+    margin: 0;
+}
+
+.bulk-upload-content button {
+    padding: 8px;
+}
+
+.bulk-upload-content input {
+    padding: 8px 0;
+}
+
+.bulk-upload-preview {
+    margin-top: 10px;
+}
+
+.bulk-upload-preview h3 {
+    margin-bottom: 10px;
+}
+
+.preview-table-wrapper {
+    overflow-x: auto;
+}
+
+.preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+}
+
+.preview-table th,
+.preview-table td {
+    padding: 8px;
+    border: 1px solid #ddd;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.preview-table th {
+    font-weight: 600;
+}
+
+.bulk-upload-preview button {
+    margin-top: 10px;
+}
+
+.validation-errors {
+    padding: 12px;
+    border: 1px solid #d33;
+    border-radius: 4px;
+}
+
+.validation-errors strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.validation-errors ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.upload-message {
+    margin-top: 10px;
+    font-weight: 600;
+}
+
+.skipped-orders {
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid #d99;
+    border-radius: 4px;
+}
+
+.skipped-orders strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.skipped-orders ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.skipped-orders li {
+    margin-bottom: 4px;
+}

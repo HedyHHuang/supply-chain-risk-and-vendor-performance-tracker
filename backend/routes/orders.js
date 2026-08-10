@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import express from "express";
 import { connectToDatabase } from "../db/mongoConnection.js";
 
@@ -59,11 +60,22 @@ router.post("/", async (request, response) => {
             updatedAt: new Date(),
         };
 
-        const existingOrder = await ordersCollection.findOne({
+        const existingPo = await ordersCollection.findOne({
+            poNumber: newOrder.poNumber,
+        });
+
+        if (existingPo) {
+            return response.status(409).json({
+                message: `PO Number ${newOrder.poNumber} already exists.`,
+            });
+        }
+
+
+        const existingId = await ordersCollection.findOne({
             id: newOrder.id,
         });
 
-        if (existingOrder) {
+        if (existingId) {
             return response.status(409).json({
                 message: "An order with this ID already exists.",
             });
@@ -80,14 +92,226 @@ router.post("/", async (request, response) => {
         });
     }
 });
+router.post("/bulk", async (request, response) => {
+    try {
+        const { orders } = request.body;
+
+        if (!Array.isArray(orders) || orders.length === 0) {
+            return response.status(400).json({
+                message: "Orders must be a non-empty array.",
+            });
+        }
+
+        if (orders.length > 200) {
+            return response.status(400).json({
+                message:
+                    "A maximum of 200 orders can be uploaded at once.",
+            });
+        }
+
+        const database = await connectToDatabase();
+        const ordersCollection =
+            database.collection("orders");
+
+        const skippedOrders = [];
+        const uniqueOrders = [];
+
+        // Store the first CSV line where each PO Number appears.
+        const seenPoNumbers = new Map();
+
+        orders.forEach((order, index) => {
+            // Line 1 is the CSV header,
+            // so the first order starts on Line 2.
+            const lineNumber = index + 2;
+
+            const poNumber = order.poNumber?.trim();
+
+            if (!poNumber) {
+                skippedOrders.push({
+                    lineNumber,
+                    poNumber: "",
+                    reason: "PO Number is required.",
+                });
+
+                return;
+            }
+
+            // Duplicate inside the uploaded CSV.
+            if (seenPoNumbers.has(poNumber)) {
+                const firstLine =
+                    seenPoNumbers.get(poNumber);
+
+                skippedOrders.push({
+                    lineNumber,
+                    poNumber,
+                    reason:
+                        `Duplicate of Line ${firstLine} ` +
+                        "in uploaded CSV.",
+                });
+
+                return;
+            }
+
+            // Remember the first occurrence.
+            seenPoNumbers.set(
+                poNumber,
+                lineNumber,
+            );
+
+            uniqueOrders.push({
+                ...order,
+                poNumber,
+                lineNumber,
+            });
+        });
+
+        // Check whether the remaining PO Numbers
+        // already exist in MongoDB.
+        const poNumbers = uniqueOrders.map(
+            (order) => order.poNumber,
+        );
+
+        const existingOrders =
+            poNumbers.length > 0
+                ? await ordersCollection
+                    .find({
+                        poNumber: {
+                            $in: poNumbers,
+                        },
+                    })
+                    .toArray()
+                : [];
+
+        const existingPoNumbers = new Set(
+            existingOrders.map(
+                (order) => order.poNumber,
+            ),
+        );
+
+        const ordersToInsert = [];
+
+        uniqueOrders.forEach((order) => {
+            if (
+                existingPoNumbers.has(
+                    order.poNumber,
+                )
+            ) {
+                skippedOrders.push({
+                    lineNumber: order.lineNumber,
+                    poNumber: order.poNumber,
+                    reason:
+                        "Already exists in the system.",
+                });
+
+                return;
+            }
+
+            ordersToInsert.push(order);
+        });
+
+        const now = new Date();
+
+        // Remove temporary lineNumber before saving.
+        const newOrders = ordersToInsert.map(
+            ({ lineNumber, ...order }) => ({
+                ...order,
+                id: order.id || randomUUID(),
+                createdAt: now,
+                updatedAt: now,
+            }),
+        );
+
+        if (newOrders.length > 0) {
+            await ordersCollection.insertMany(
+                newOrders,
+            );
+        }
+
+        // Keep skipped results in CSV line order.
+        skippedOrders.sort(
+            (a, b) =>
+                a.lineNumber - b.lineNumber,
+        );
+
+        return response.status(201).json({
+            message:
+                `${newOrders.length} orders imported. ` +
+                `${skippedOrders.length} orders skipped.`,
+            orders: newOrders,
+            skippedOrders,
+        });
+    } catch (error) {
+        console.error(
+            "Failed to import orders:",
+            error,
+        );
+
+        return response.status(500).json({
+            message: "Failed to import orders.",
+        });
+    }
+});
 
 router.put("/:id", async (request, response) => {
     try {
         const database = await connectToDatabase();
         const ordersCollection = database.collection("orders");
 
+        const currentOrder = await ordersCollection.findOne({
+            id: request.params.id,
+        });
+
+        if (!currentOrder) {
+            return response.status(404).json({
+                message: "Order not found.",
+            });
+        }
+
+        const poNumber = request.body.poNumber?.trim();
+
+        const duplicatePo = await ordersCollection.findOne({
+            poNumber,
+            _id: {
+                $ne: currentOrder._id,
+            },
+        });
+        const exactMatches = await ordersCollection
+            .find({
+                poNumber,
+            })
+            .toArray();
+
+        console.log(
+            "Exact PO matches:",
+            exactMatches.map((order) => ({
+                id: order.id,
+                poNumber: JSON.stringify(order.poNumber),
+                _id: order._id.toString(),
+            })),
+        );
+
+        console.log(
+            "Duplicate found:",
+            duplicatePo
+                ? {
+                    id: duplicatePo.id,
+                    poNumber: JSON.stringify(
+                        duplicatePo.poNumber
+                    ),
+                    _id: duplicatePo._id.toString(),
+                }
+                : null,
+        );
+
+        if (duplicatePo) {
+            return response.status(409).json({
+                message: `PO Number ${poNumber} already exists.`,
+            });
+        }
+
         const updatedOrder = {
             ...request.body,
+            poNumber,
             id: request.params.id,
             updatedAt: new Date(),
         };
@@ -122,7 +346,6 @@ router.put("/:id", async (request, response) => {
         });
     }
 });
-
 router.delete("/:id", async (request, response) => {
     try {
         const database = await connectToDatabase();

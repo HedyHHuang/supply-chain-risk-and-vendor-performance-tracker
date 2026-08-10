@@ -29,6 +29,7 @@ import {
 
 import Navbar from "./components/Navbar/Navbar";
 import OrderForm from "./components/OrderForm/OrderForm";
+import BulkOrderUpload from "./components/BulkOrderUpload/BulkOrderUpload";
 import OrderFilters from "./components/OrderFilters/OrderFilters";
 import OrderList from "./components/OrderList/OrderList";
 import VendorScorecardForm from "./components/VendorScorecardForm/VendorScorecardForm";
@@ -40,6 +41,7 @@ function App() {
 
   const [orders, setOrders] = useState([]);
   const [editingOrder, setEditingOrder] = useState(null);
+  const [orderError, setOrderError] = useState("");
 
   const [scorecards, setScorecards] = useState([]);
   const [editingScorecard, setEditingScorecard] = useState(null);
@@ -99,6 +101,8 @@ function App() {
   }, [currentUser]);
 
   async function handleAddOrder(orderData) {
+    setOrderError("");
+
     try {
       const newOrder = {
         id: crypto.randomUUID(),
@@ -108,9 +112,13 @@ function App() {
 
       const savedOrder = await createOrder(newOrder);
 
-      setOrders((previousOrders) => [...previousOrders, savedOrder]);
+      setOrders((previousOrders) => [
+        ...previousOrders,
+        savedOrder,
+      ]);
     } catch (error) {
       console.error(error);
+      setOrderError(error.message);
     }
   }
 
@@ -119,6 +127,7 @@ function App() {
   }
 
   async function handleUpdateOrder(orderData) {
+    setOrderError("");
     try {
       const updatedOrderData = {
         ...orderData,
@@ -136,6 +145,7 @@ function App() {
       setEditingOrder(null);
     } catch (error) {
       console.error(error);
+      setOrderError(error.message);
     }
   }
 
@@ -157,6 +167,15 @@ function App() {
 
   function handleCancelEdit() {
     setEditingOrder(null);
+  }
+
+  function handleOrdersImported(importedOrders) {
+    setOrders((previousOrders) => [
+      ...importedOrders,
+      ...previousOrders,
+    ]);
+
+    setOrderPage(1);
   }
 
   async function handleAddScorecard(scorecardData) {
@@ -331,6 +350,16 @@ function App() {
                 onAddOrder={handleAddOrder}
                 onUpdateOrder={handleUpdateOrder}
                 onCancelEdit={handleCancelEdit}
+              />
+
+              {orderError && (
+                <p className="order-error">
+                  {orderError}
+                </p>
+              )}
+
+              <BulkOrderUpload
+                onOrdersImported={handleOrdersImported}
               />
 
               <OrderFilters

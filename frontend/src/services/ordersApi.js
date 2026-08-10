@@ -11,35 +11,65 @@ export async function getOrders() {
 }
 
 export async function createOrder(orderData) {
-    const response = await fetch(ORDERS_URL, {
+    const response = await fetch("/api/orders", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify(orderData),
     });
 
+    const data = await response.json();
+
     if (!response.ok) {
-        throw new Error("Failed to create order.");
+        throw new Error(
+            data.message || "Failed to create order."
+        );
     }
 
-    return response.json();
+    return data;
 }
-
-export async function updateOrder(orderData) {
-    const response = await fetch(`${ORDERS_URL}/${orderData.id}`, {
-        method: "PUT",
+export async function bulkCreateOrders(orders) {
+    const response = await fetch("/api/orders/bulk", {
+        method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify(orderData),
+        credentials: "include",
+        body: JSON.stringify({ orders }),
     });
 
+    const data = await response.json();
+
     if (!response.ok) {
-        throw new Error("Failed to update order.");
+        throw new Error(data.message || "Failed to import orders.");
     }
 
-    return response.json();
+    return data;
+}
+
+export async function updateOrder(orderData) {
+    const response = await fetch(
+        `${ORDERS_URL}/${orderData.id}`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(orderData),
+        },
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || "Failed to update order."
+        );
+    }
+
+    return data;
 }
 
 export async function deleteOrder(orderId) {
