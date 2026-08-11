@@ -23,9 +23,7 @@ export async function createOrder(orderData) {
     const data = await response.json();
 
     if (!response.ok) {
-        throw new Error(
-            data.message || "Failed to create order."
-        );
+        throw new Error(data.message || "Failed to create order.");
     }
 
     return data;
@@ -50,23 +48,18 @@ export async function bulkCreateOrders(orders) {
 }
 
 export async function updateOrder(orderData) {
-    const response = await fetch(
-        `${ORDERS_URL}/${orderData.id}`,
-        {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(orderData),
+    const response = await fetch(`${ORDERS_URL}/${orderData.id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
         },
-    );
+        body: JSON.stringify(orderData),
+    });
 
     const data = await response.json();
 
     if (!response.ok) {
-        throw new Error(
-            data.message || "Failed to update order."
-        );
+        throw new Error(data.message || "Failed to update order.");
     }
 
     return data;

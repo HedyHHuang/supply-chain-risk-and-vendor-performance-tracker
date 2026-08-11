@@ -12,7 +12,7 @@ if (!mongoUrl) {
 
 if (!databaseName) {
     throw new Error(
-        "MONGODB_DATABASE is not defined in the environment variables."
+        "MONGODB_DATABASE is not defined in the environment variables.",
     );
 }
 

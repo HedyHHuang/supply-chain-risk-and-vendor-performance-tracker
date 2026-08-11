@@ -17,7 +17,9 @@ function Pagination({
             <select
                 id="pageSize"
                 value={pageSize}
-                onChange={(event) => onPageSizeChange(Number(event.target.value))}
+                onChange={(event) =>
+                    onPageSizeChange(Number(event.target.value))
+                }
             >
                 <option value="10">10</option>
                 <option value="20">20</option>

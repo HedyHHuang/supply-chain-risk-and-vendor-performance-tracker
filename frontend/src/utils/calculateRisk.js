@@ -1,7 +1,9 @@
 export function calculateRisk(order) {
     const orderedQuantity = Number(order.orderedQuantity);
     const receivedQuantity =
-        order.receivedQuantity === "" ? orderedQuantity : Number(order.receivedQuantity);
+        order.receivedQuantity === ""
+            ? orderedQuantity
+            : Number(order.receivedQuantity);
 
     const hasQualityIssue = order.issueType === "Quality Issue";
     const hasShortage = receivedQuantity < orderedQuantity;

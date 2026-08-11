@@ -43,9 +43,7 @@ function BulkOrderUpload({ onOrdersImported }) {
                 return;
             }
 
-            const headers = lines[0]
-                .split(",")
-                .map((header) => header.trim());
+            const headers = lines[0].split(",").map((header) => header.trim());
             const requiredHeaders = [
                 "poNumber",
                 "vendorName",
@@ -55,7 +53,7 @@ function BulkOrderUpload({ onOrdersImported }) {
             ];
 
             const missingHeaders = requiredHeaders.filter(
-                (requiredHeader) => !headers.includes(requiredHeader)
+                (requiredHeader) => !headers.includes(requiredHeader),
             );
 
             if (missingHeaders.length > 0) {
@@ -66,9 +64,7 @@ function BulkOrderUpload({ onOrdersImported }) {
             }
 
             const orders = lines.slice(1).map((line) => {
-                const values = line
-                    .split(",")
-                    .map((value) => value.trim());
+                const values = line.split(",").map((value) => value.trim());
 
                 const order = {};
 
@@ -87,25 +83,17 @@ function BulkOrderUpload({ onOrdersImported }) {
                 "Quality Issue",
             ];
 
-            const allowedStatuses = [
-                "Open",
-                "In Progress",
-                "Resolved",
-            ];
+            const allowedStatuses = ["Open", "In Progress", "Resolved"];
 
             const normalizeDate = (dateValue) => {
                 if (!dateValue) {
                     return "";
                 }
 
-                const value = String(dateValue)
-                    .trim()
-                    .replace(/^"|"$/g, "");
+                const value = String(dateValue).trim().replace(/^"|"$/g, "");
 
                 // YYYY-MM-DD
-                let match = value.match(
-                    /^(\d{4})-(\d{1,2})-(\d{1,2})$/
-                );
+                let match = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
 
                 if (match) {
                     const year = Number(match[1]);
@@ -124,9 +112,7 @@ function BulkOrderUpload({ onOrdersImported }) {
                 }
 
                 // M/D/YYYY, MM/DD/YYYY, M/D/YY, MM/DD/YY
-                match = value.match(
-                    /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/
-                );
+                match = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
 
                 if (match) {
                     const month = Number(match[1]);
@@ -185,15 +171,16 @@ function BulkOrderUpload({ onOrdersImported }) {
 
                 if (!order.expectedDeliveryDate) {
                     errors.push(
-                        `Row ${rowNumber}: Expected Delivery Date is required.`
+                        `Row ${rowNumber}: Expected Delivery Date is required.`,
                     );
                 } else {
-                    const normalizedExpectedDate =
-                        normalizeDate(order.expectedDeliveryDate);
+                    const normalizedExpectedDate = normalizeDate(
+                        order.expectedDeliveryDate,
+                    );
 
                     if (!normalizedExpectedDate) {
                         errors.push(
-                            `Row ${rowNumber}: Expected Delivery Date is not a valid date.`
+                            `Row ${rowNumber}: Expected Delivery Date is not a valid date.`,
                         );
                     } else {
                         order.expectedDeliveryDate = normalizedExpectedDate;
@@ -201,12 +188,13 @@ function BulkOrderUpload({ onOrdersImported }) {
                 }
 
                 if (order.actualDeliveryDate) {
-                    const normalizedActualDate =
-                        normalizeDate(order.actualDeliveryDate);
+                    const normalizedActualDate = normalizeDate(
+                        order.actualDeliveryDate,
+                    );
 
                     if (!normalizedActualDate) {
                         errors.push(
-                            `Row ${rowNumber}: Actual Delivery Date is not a valid date.`
+                            `Row ${rowNumber}: Actual Delivery Date is not a valid date.`,
                         );
                     } else {
                         order.actualDeliveryDate = normalizedActualDate;
@@ -219,19 +207,17 @@ function BulkOrderUpload({ onOrdersImported }) {
                     Number(order.orderedQuantity) <= 0
                 ) {
                     errors.push(
-                        `Row ${rowNumber}: Ordered Quantity must be greater than 0.`
+                        `Row ${rowNumber}: Ordered Quantity must be greater than 0.`,
                     );
                 }
 
                 if (
                     order.receivedQuantity &&
-                    (
-                        Number.isNaN(Number(order.receivedQuantity)) ||
-                        Number(order.receivedQuantity) < 0
-                    )
+                    (Number.isNaN(Number(order.receivedQuantity)) ||
+                        Number(order.receivedQuantity) < 0)
                 ) {
                     errors.push(
-                        `Row ${rowNumber}: Received Quantity must be 0 or greater.`
+                        `Row ${rowNumber}: Received Quantity must be 0 or greater.`,
                     );
                 }
 
@@ -240,16 +226,13 @@ function BulkOrderUpload({ onOrdersImported }) {
                     !allowedIssueTypes.includes(order.issueType)
                 ) {
                     errors.push(
-                        `Row ${rowNumber}: Issue Type must be None, Late Delivery, Quantity Shortage, or Quality Issue.`
+                        `Row ${rowNumber}: Issue Type must be None, Late Delivery, Quantity Shortage, or Quality Issue.`,
                     );
                 }
 
-                if (
-                    order.status &&
-                    !allowedStatuses.includes(order.status)
-                ) {
+                if (order.status && !allowedStatuses.includes(order.status)) {
                     errors.push(
-                        `Row ${rowNumber}: Status must be Open, In Progress, or Resolved.`
+                        `Row ${rowNumber}: Status must be Open, In Progress, or Resolved.`,
                     );
                 }
             });
@@ -259,16 +242,12 @@ function BulkOrderUpload({ onOrdersImported }) {
 
             console.log("CSV headers:", headers);
             console.log("Parsed orders:", orders);
-
         };
 
         reader.readAsText(file);
     };
     const handleImportOrders = async () => {
-        if (
-            parsedOrders.length === 0 ||
-            validationErrors.length > 0
-        ) {
+        if (parsedOrders.length === 0 || validationErrors.length > 0) {
             return;
         }
 
@@ -281,34 +260,24 @@ function BulkOrderUpload({ onOrdersImported }) {
                 const normalizedOrder = {
                     ...order,
                     id: crypto.randomUUID(),
-                    orderedQuantity: String(
-                        Number(order.orderedQuantity)
-                    ),
+                    orderedQuantity: String(Number(order.orderedQuantity)),
                     receivedQuantity:
                         order.receivedQuantity === ""
                             ? ""
-                            : String(
-                                Number(
-                                    order.receivedQuantity
-                                )
-                            ),
-                    issueType:
-                        order.issueType || "None",
-                    status:
-                        order.status || "Open",
+                            : String(Number(order.receivedQuantity)),
+                    issueType: order.issueType || "None",
+                    status: order.status || "Open",
                 };
 
                 return {
                     ...normalizedOrder,
-                    riskLevel:
-                        calculateRisk(normalizedOrder),
+                    riskLevel: calculateRisk(normalizedOrder),
                 };
             });
 
             console.log("Sending orders to backend:", ordersToImport);
 
-            const result =
-                await bulkCreateOrders(ordersToImport);
+            const result = await bulkCreateOrders(ordersToImport);
 
             console.log("Bulk upload result:", result);
             console.log("Imported:", result?.orders?.length);
@@ -316,12 +285,9 @@ function BulkOrderUpload({ onOrdersImported }) {
 
             setUploadMessage(result.message);
 
-            setSkippedOrders(
-                result.skippedOrders || []
-            );
+            setSkippedOrders(result.skippedOrders || []);
 
             onOrdersImported(result.orders);
-
         } catch (error) {
             setUploadMessage(error.message);
             setSkippedOrders([]);
@@ -342,9 +308,7 @@ function BulkOrderUpload({ onOrdersImported }) {
 
             {isOpen && (
                 <div className="bulk-upload-content">
-                    <p>
-                        Upload multiple purchase orders using a CSV file.
-                    </p>
+                    <p>Upload multiple purchase orders using a CSV file.</p>
 
                     <button
                         type="button"
@@ -362,7 +326,10 @@ function BulkOrderUpload({ onOrdersImported }) {
 
                             const link = document.createElement("a");
                             link.href = url;
-                            link.setAttribute("download", "order-upload-template.csv");
+                            link.setAttribute(
+                                "download",
+                                "order-upload-template.csv",
+                            );
 
                             document.body.appendChild(link);
                             link.click();
@@ -392,11 +359,11 @@ function BulkOrderUpload({ onOrdersImported }) {
                     )}
                     {parsedOrders.length > 0 && (
                         <div className="bulk-upload-preview">
-                            <h3>
+                            <p className="bulk-upload-preview-title">
                                 {validationErrors.length === 0
                                     ? `${parsedOrders.length} orders ready to upload`
                                     : `${parsedOrders.length} orders found`}
-                            </h3>
+                            </p>
 
                             <div className="preview-table-wrapper">
                                 <table className="preview-table">
@@ -412,23 +379,34 @@ function BulkOrderUpload({ onOrdersImported }) {
                                     </thead>
 
                                     <tbody>
-                                        {parsedOrders.slice(0, 5).map((order, index) => (
-                                            <tr key={`${order.poNumber}-${index}`}>
-                                                <td>{order.poNumber}</td>
-                                                <td>{order.vendorName}</td>
-                                                <td>{order.itemName}</td>
-                                                <td>{order.expectedDeliveryDate}</td>
-                                                <td>{order.orderedQuantity}</td>
-                                                <td>{order.status}</td>
-                                            </tr>
-                                        ))}
+                                        {parsedOrders
+                                            .slice(0, 5)
+                                            .map((order, index) => (
+                                                <tr
+                                                    key={`${order.poNumber}-${index}`}
+                                                >
+                                                    <td>{order.poNumber}</td>
+                                                    <td>{order.vendorName}</td>
+                                                    <td>{order.itemName}</td>
+                                                    <td>
+                                                        {
+                                                            order.expectedDeliveryDate
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        {order.orderedQuantity}
+                                                    </td>
+                                                    <td>{order.status}</td>
+                                                </tr>
+                                            ))}
                                     </tbody>
                                 </table>
                             </div>
 
                             {parsedOrders.length > 5 && (
                                 <p>
-                                    Showing the first 5 of {parsedOrders.length} orders.
+                                    Showing the first 5 of {parsedOrders.length}{" "}
+                                    orders.
                                 </p>
                             )}
 
@@ -452,22 +430,18 @@ function BulkOrderUpload({ onOrdersImported }) {
                             )}
                             {skippedOrders.length > 0 && (
                                 <div className="skipped-orders">
-                                    <strong>
-                                        Skipped orders:
-                                    </strong>
+                                    <strong>Skipped orders:</strong>
 
                                     <ul>
-                                        {skippedOrders.map(
-                                            (order, index) => (
-                                                <li
-                                                    key={`${order.poNumber}-${order.lineNumber}-${index}`}
-                                                >
-                                                    Line {order.lineNumber} —{" "}
-                                                    {order.poNumber || "Unknown PO"}:{" "}
-                                                    {order.reason}
-                                                </li>
-                                            )
-                                        )}
+                                        {skippedOrders.map((order, index) => (
+                                            <li
+                                                key={`${order.poNumber}-${order.lineNumber}-${index}`}
+                                            >
+                                                Line {order.lineNumber} —{" "}
+                                                {order.poNumber || "Unknown PO"}
+                                                : {order.reason}
+                                            </li>
+                                        ))}
                                     </ul>
                                 </div>
                             )}

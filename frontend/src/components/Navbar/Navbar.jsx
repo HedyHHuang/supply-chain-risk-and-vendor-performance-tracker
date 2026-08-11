@@ -14,7 +14,10 @@ function Navbar({ onPageChange }) {
                     Orders
                 </button>
 
-                <button type="button" onClick={() => onPageChange("scorecards")}>
+                <button
+                    type="button"
+                    onClick={() => onPageChange("scorecards")}
+                >
                     Vendor Scorecards
                 </button>
             </nav>

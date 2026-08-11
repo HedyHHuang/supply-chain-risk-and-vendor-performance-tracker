@@ -7,19 +7,13 @@ function OrderList({ orders, onEditOrder, onDeleteOrder }) {
         <section className="order-list">
             <div className="list-heading">
                 <div>
-                    <p className="section-eyebrow">
-                        Purchase Order Monitoring
-                    </p>
+                    <p className="section-eyebrow">Purchase Order Monitoring</p>
                     <h2>Orders</h2>
                 </div>
-
-                <span>{orders.length} shown</span>
             </div>
 
             {orders.length === 0 ? (
-                <p className="empty-message">
-                    No orders available.
-                </p>
+                <p className="empty-message">No orders available.</p>
             ) : (
                 <div className="table-container">
                     <table>
@@ -43,45 +37,33 @@ function OrderList({ orders, onEditOrder, onDeleteOrder }) {
                         <tbody>
                             {orders.map((order) => {
                                 const riskLevel =
-                                    order.riskLevel ||
-                                    calculateRisk(order);
+                                    order.riskLevel || calculateRisk(order);
 
-                                const status =
-                                    order.status || "Open";
+                                const status = order.status || "Open";
 
                                 return (
                                     <tr key={order.id || order._id}>
                                         <td>
-                                            <strong>
-                                                {order.poNumber}
-                                            </strong>
+                                            <strong>{order.poNumber}</strong>
                                         </td>
 
                                         <td>{order.vendorName}</td>
 
                                         <td>{order.itemName}</td>
 
-                                        <td>
-                                            {order.expectedDeliveryDate}
-                                        </td>
+                                        <td>{order.expectedDeliveryDate}</td>
 
                                         <td>
-                                            {order.actualDeliveryDate ||
-                                                "N/A"}
+                                            {order.actualDeliveryDate || "N/A"}
                                         </td>
 
-                                        <td>
-                                            {order.orderedQuantity}
-                                        </td>
+                                        <td>{order.orderedQuantity}</td>
 
                                         <td>
-                                            {order.receivedQuantity ||
-                                                "N/A"}
+                                            {order.receivedQuantity || "N/A"}
                                         </td>
 
-                                        <td>
-                                            {order.issueType}
-                                        </td>
+                                        <td>{order.issueType}</td>
 
                                         <td>
                                             <span
@@ -104,8 +86,7 @@ function OrderList({ orders, onEditOrder, onDeleteOrder }) {
                                         </td>
 
                                         <td>
-                                            {order.correctiveAction ||
-                                                "N/A"}
+                                            {order.correctiveAction || "N/A"}
                                         </td>
 
                                         <td>
@@ -123,9 +104,7 @@ function OrderList({ orders, onEditOrder, onDeleteOrder }) {
                                                     type="button"
                                                     className="delete-button"
                                                     onClick={() =>
-                                                        onDeleteOrder(
-                                                            order.id
-                                                        )
+                                                        onDeleteOrder(order.id)
                                                     }
                                                 >
                                                     Delete

@@ -28,9 +28,7 @@ function VendorScorecardForm({
 
     const vendorNames = [
         ...new Set(
-            orders
-                .map((order) => order.vendorName?.trim())
-                .filter(Boolean),
+            orders.map((order) => order.vendorName?.trim()).filter(Boolean),
         ),
     ].sort((a, b) => a.localeCompare(b));
 
@@ -65,28 +63,19 @@ function VendorScorecardForm({
     }
 
     return (
-        <form
-            className="vendor-scorecard-form"
-            onSubmit={handleSubmit}
-        >
+        <form className="vendor-scorecard-form" onSubmit={handleSubmit}>
             <h2>
                 {editingScorecard
                     ? "Edit Vendor Scorecard"
                     : "Add Vendor Scorecard"}
             </h2>
 
-            <label htmlFor="scorecardVendorName">
-                Vendor Name
-            </label>
+            <label htmlFor="scorecardVendorName">Vendor Name</label>
 
             <input
                 id="scorecardVendorName"
                 name="vendorName"
-                list={
-                    editingScorecard
-                        ? undefined
-                        : "vendor-options"
-                }
+                list={editingScorecard ? undefined : "vendor-options"}
                 value={formData.vendorName}
                 onChange={handleChange}
                 placeholder="Search or enter a vendor"
@@ -98,21 +87,16 @@ function VendorScorecardForm({
             {!editingScorecard && (
                 <datalist id="vendor-options">
                     {vendorNames.map((vendorName) => (
-                        <option
-                            key={vendorName}
-                            value={vendorName}
-                        />
+                        <option key={vendorName} value={vendorName} />
                     ))}
                 </datalist>
             )}
 
             {scorecardError && (
-                <p className="scorecard-error">
-                    {scorecardError}
-                </p>
+                <p className="scorecard-error">{scorecardError}</p>
             )}
 
-            <label>Delivery Score</label>
+            <p className="auto-score-title">Delivery Score</p>
 
             <div className="auto-score-box">
                 <span>AUTO</span>
@@ -126,19 +110,14 @@ function VendorScorecardForm({
                         i
                     </button>
 
-                    <div
-                        className="score-tooltip"
-                        role="tooltip"
-                    >
-                        Automatically calculated from
-                        on-time delivery and quantity
-                        fulfillment for the selected
-                        evaluation period.
+                    <div className="score-tooltip" role="tooltip">
+                        Automatically calculated from on-time delivery and
+                        quantity fulfillment for the selected evaluation period.
                     </div>
                 </div>
             </div>
 
-            <label>Quality Score</label>
+            <p className="auto-score-title">Quality Score</p>
 
             <div className="auto-score-box">
                 <span>AUTO</span>
@@ -152,20 +131,14 @@ function VendorScorecardForm({
                         i
                     </button>
 
-                    <div
-                        className="score-tooltip"
-                        role="tooltip"
-                    >
-                        Automatically calculated from
-                        purchase order quality performance
-                        for the selected evaluation period.
+                    <div className="score-tooltip" role="tooltip">
+                        Automatically calculated from purchase order quality
+                        performance for the selected evaluation period.
                     </div>
                 </div>
             </div>
 
-            <label htmlFor="costScore">
-                Cost &amp; Commercial Score
-            </label>
+            <label htmlFor="costScore">Cost &amp; Commercial Score</label>
 
             <input
                 id="costScore"
@@ -208,9 +181,7 @@ function VendorScorecardForm({
                 required
             />
 
-            <label htmlFor="comments">
-                Comments
-            </label>
+            <label htmlFor="comments">Comments</label>
 
             <textarea
                 id="comments"
@@ -219,9 +190,7 @@ function VendorScorecardForm({
                 onChange={handleChange}
             />
 
-            <label htmlFor="scorecardCorrectiveAction">
-                Corrective Action
-            </label>
+            <label htmlFor="scorecardCorrectiveAction">Corrective Action</label>
 
             <textarea
                 id="scorecardCorrectiveAction"
@@ -231,16 +200,11 @@ function VendorScorecardForm({
             />
 
             <button type="submit">
-                {editingScorecard
-                    ? "Update Scorecard"
-                    : "Add Scorecard"}
+                {editingScorecard ? "Update Scorecard" : "Add Scorecard"}
             </button>
 
             {editingScorecard && (
-                <button
-                    type="button"
-                    onClick={handleCancel}
-                >
+                <button type="button" onClick={handleCancel}>
                     Cancel
                 </button>
             )}
@@ -259,15 +223,9 @@ VendorScorecardForm.propTypes = {
         id: PropTypes.string.isRequired,
         vendorName: PropTypes.string.isRequired,
 
-        costScore: PropTypes.oneOfType([
-            PropTypes.string,
-            PropTypes.number,
-        ]),
+        costScore: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
 
-        serviceScore: PropTypes.oneOfType([
-            PropTypes.string,
-            PropTypes.number,
-        ]),
+        serviceScore: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
 
         complianceScore: PropTypes.oneOfType([
             PropTypes.string,

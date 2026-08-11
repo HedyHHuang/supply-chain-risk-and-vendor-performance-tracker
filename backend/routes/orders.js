@@ -70,7 +70,6 @@ router.post("/", async (request, response) => {
             });
         }
 
-
         const existingId = await ordersCollection.findOne({
             id: newOrder.id,
         });
@@ -104,14 +103,12 @@ router.post("/bulk", async (request, response) => {
 
         if (orders.length > 200) {
             return response.status(400).json({
-                message:
-                    "A maximum of 200 orders can be uploaded at once.",
+                message: "A maximum of 200 orders can be uploaded at once.",
             });
         }
 
         const database = await connectToDatabase();
-        const ordersCollection =
-            database.collection("orders");
+        const ordersCollection = database.collection("orders");
 
         const skippedOrders = [];
         const uniqueOrders = [];
@@ -138,25 +135,20 @@ router.post("/bulk", async (request, response) => {
 
             // Duplicate inside the uploaded CSV.
             if (seenPoNumbers.has(poNumber)) {
-                const firstLine =
-                    seenPoNumbers.get(poNumber);
+                const firstLine = seenPoNumbers.get(poNumber);
 
                 skippedOrders.push({
                     lineNumber,
                     poNumber,
                     reason:
-                        `Duplicate of Line ${firstLine} ` +
-                        "in uploaded CSV.",
+                        `Duplicate of Line ${firstLine} ` + "in uploaded CSV.",
                 });
 
                 return;
             }
 
             // Remember the first occurrence.
-            seenPoNumbers.set(
-                poNumber,
-                lineNumber,
-            );
+            seenPoNumbers.set(poNumber, lineNumber);
 
             uniqueOrders.push({
                 ...order,
@@ -167,40 +159,31 @@ router.post("/bulk", async (request, response) => {
 
         // Check whether the remaining PO Numbers
         // already exist in MongoDB.
-        const poNumbers = uniqueOrders.map(
-            (order) => order.poNumber,
-        );
+        const poNumbers = uniqueOrders.map((order) => order.poNumber);
 
         const existingOrders =
             poNumbers.length > 0
                 ? await ordersCollection
-                    .find({
-                        poNumber: {
-                            $in: poNumbers,
-                        },
-                    })
-                    .toArray()
+                      .find({
+                          poNumber: {
+                              $in: poNumbers,
+                          },
+                      })
+                      .toArray()
                 : [];
 
         const existingPoNumbers = new Set(
-            existingOrders.map(
-                (order) => order.poNumber,
-            ),
+            existingOrders.map((order) => order.poNumber),
         );
 
         const ordersToInsert = [];
 
         uniqueOrders.forEach((order) => {
-            if (
-                existingPoNumbers.has(
-                    order.poNumber,
-                )
-            ) {
+            if (existingPoNumbers.has(order.poNumber)) {
                 skippedOrders.push({
                     lineNumber: order.lineNumber,
                     poNumber: order.poNumber,
-                    reason:
-                        "Already exists in the system.",
+                    reason: "Already exists in the system.",
                 });
 
                 return;
@@ -212,26 +195,19 @@ router.post("/bulk", async (request, response) => {
         const now = new Date();
 
         // Remove temporary lineNumber before saving.
-        const newOrders = ordersToInsert.map(
-            ({ lineNumber, ...order }) => ({
-                ...order,
-                id: order.id || randomUUID(),
-                createdAt: now,
-                updatedAt: now,
-            }),
-        );
+        const newOrders = ordersToInsert.map(({ lineNumber, ...order }) => ({
+            ...order,
+            id: order.id || randomUUID(),
+            createdAt: now,
+            updatedAt: now,
+        }));
 
         if (newOrders.length > 0) {
-            await ordersCollection.insertMany(
-                newOrders,
-            );
+            await ordersCollection.insertMany(newOrders);
         }
 
         // Keep skipped results in CSV line order.
-        skippedOrders.sort(
-            (a, b) =>
-                a.lineNumber - b.lineNumber,
-        );
+        skippedOrders.sort((a, b) => a.lineNumber - b.lineNumber);
 
         return response.status(201).json({
             message:
@@ -241,10 +217,7 @@ router.post("/bulk", async (request, response) => {
             skippedOrders,
         });
     } catch (error) {
-        console.error(
-            "Failed to import orders:",
-            error,
-        );
+        console.error("Failed to import orders:", error);
 
         return response.status(500).json({
             message: "Failed to import orders.",
@@ -294,12 +267,10 @@ router.put("/:id", async (request, response) => {
             "Duplicate found:",
             duplicatePo
                 ? {
-                    id: duplicatePo.id,
-                    poNumber: JSON.stringify(
-                        duplicatePo.poNumber
-                    ),
-                    _id: duplicatePo._id.toString(),
-                }
+                      id: duplicatePo.id,
+                      poNumber: JSON.stringify(duplicatePo.poNumber),
+                      _id: duplicatePo._id.toString(),
+                  }
                 : null,
         );
 

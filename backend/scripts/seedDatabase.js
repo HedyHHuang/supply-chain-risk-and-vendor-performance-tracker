@@ -46,9 +46,7 @@ function createRandomDate(startDate, endDate) {
     const startTime = startDate.getTime();
     const endTime = endDate.getTime();
 
-    return new Date(
-        startTime + Math.random() * (endTime - startTime),
-    );
+    return new Date(startTime + Math.random() * (endTime - startTime));
 }
 
 function calculateRiskLevel({
@@ -73,10 +71,7 @@ function calculateRiskLevel({
         return "High";
     }
 
-    if (
-        daysLate > 0 ||
-        receivedQuantity < orderedQuantity
-    ) {
+    if (daysLate > 0 || receivedQuantity < orderedQuantity) {
         return "Medium";
     }
 
@@ -87,27 +82,12 @@ function calculateRiskLevel({
     return "None";
 }
 
-function calculatePerformanceRating(overallScore) {
-    if (overallScore >= 90) {
-        return "Excellent";
-    }
-
-    if (overallScore >= 80) {
-        return "Good";
-    }
-
-    if (overallScore >= 70) {
-        return "Fair";
-    }
-
-    return "Needs Improvement";
-}
-
 async function seedDatabase() {
     try {
         const database = await connectToDatabase();
 
         const ordersCollection = database.collection("orders");
+
         const scorecardsCollection = database.collection("scorecards");
 
         await ordersCollection.deleteMany({});
@@ -115,6 +95,7 @@ async function seedDatabase() {
 
         const orders = Array.from({ length: 1000 }, (_, index) => {
             const orderedQuantity = randomNumber(50, 1000);
+
             const receivedQuantity = randomNumber(
                 Math.floor(orderedQuantity * 0.6),
                 orderedQuantity,
@@ -126,6 +107,7 @@ async function seedDatabase() {
             );
 
             const actualDeliveryDate = new Date(expectedDeliveryDate);
+
             actualDeliveryDate.setDate(
                 actualDeliveryDate.getDate() + randomNumber(-3, 14),
             );
@@ -161,49 +143,38 @@ async function seedDatabase() {
             };
         });
 
-        const scorecards = Array.from({ length: 200 }, () => {
-            const deliveryScore = randomNumber(50, 100);
-            const qualityScore = randomNumber(50, 100);
-            const communicationScore = randomNumber(50, 100);
-            const responsivenessScore = randomNumber(50, 100);
-            const costScore = randomNumber(50, 100);
+        const scorecards = vendors.map((vendorName) => {
+            const costScore = randomNumber(60, 100);
 
-            const overallScore = Number(
-                (
-                    (deliveryScore +
-                        qualityScore +
-                        communicationScore +
-                        responsivenessScore +
-                        costScore) /
-                    5
-                ).toFixed(1),
-            );
+            const serviceScore = randomNumber(60, 100);
+
+            const complianceScore = randomNumber(60, 100);
+
+            const needsCorrectiveAction =
+                costScore < 70 || serviceScore < 70 || complianceScore < 70;
 
             return {
                 id: crypto.randomUUID(),
-                vendorName: randomItem(vendors),
-                deliveryScore: String(deliveryScore),
-                qualityScore: String(qualityScore),
-                communicationScore: String(communicationScore),
-                responsivenessScore: String(responsivenessScore),
-                costScore: String(costScore),
-                overallScore,
-                performanceRating:
-                    calculatePerformanceRating(overallScore),
+                vendorName,
+                vendorKey: vendorName.trim().toLowerCase(),
+                costScore,
+                serviceScore,
+                complianceScore,
                 comments: "Synthetic vendor performance record.",
-                correctiveAction:
-                    overallScore < 70
-                        ? "Performance improvement plan required."
-                        : "",
+                correctiveAction: needsCorrectiveAction
+                    ? "Supplier performance review required."
+                    : "",
                 createdAt: new Date(),
                 updatedAt: new Date(),
             };
         });
 
         await ordersCollection.insertMany(orders);
+
         await scorecardsCollection.insertMany(scorecards);
 
         console.log(`Inserted ${orders.length} orders.`);
+
         console.log(`Inserted ${scorecards.length} scorecards.`);
 
         process.exit(0);

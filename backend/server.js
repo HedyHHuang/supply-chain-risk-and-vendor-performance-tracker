@@ -37,22 +37,16 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-
 app.use("/api/auth", authRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/scorecards", scorecardRoutes);
 
-const frontendDistPath = path.join(
-    currentDirectory,
-    "../frontend/dist",
-);
+const frontendDistPath = path.join(currentDirectory, "../frontend/dist");
 
 app.use(express.static(frontendDistPath));
 
 app.get("/{*splat}", (request, response) => {
-    response.sendFile(
-        path.join(frontendDistPath, "index.html"),
-    );
+    response.sendFile(path.join(frontendDistPath, "index.html"));
 });
 
 async function startServer() {

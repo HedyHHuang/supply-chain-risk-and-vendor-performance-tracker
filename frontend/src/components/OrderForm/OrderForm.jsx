@@ -15,15 +15,8 @@ const emptyFormData = {
     status: "Open",
 };
 
-function OrderForm({
-    editingOrder,
-    onAddOrder,
-    onUpdateOrder,
-    onCancelEdit,
-}) {
-    const [formData, setFormData] = useState(
-        editingOrder ?? emptyFormData,
-    );
+function OrderForm({ editingOrder, onAddOrder, onUpdateOrder, onCancelEdit }) {
+    const [formData, setFormData] = useState(editingOrder ?? emptyFormData);
 
     function handleChange(event) {
         const { name, value } = event.target;

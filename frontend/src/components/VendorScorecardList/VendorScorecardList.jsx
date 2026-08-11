@@ -14,14 +14,11 @@ function VendorScorecardList({
     onEditScorecard,
     onDeleteScorecard,
 }) {
-    const [expandedScorecardId, setExpandedScorecardId] =
-        useState(null);
+    const [expandedScorecardId, setExpandedScorecardId] = useState(null);
 
     function handleToggleEvidence(scorecardId) {
         setExpandedScorecardId((currentId) =>
-            currentId === scorecardId
-                ? null
-                : scorecardId,
+            currentId === scorecardId ? null : scorecardId,
         );
     }
 
@@ -29,13 +26,10 @@ function VendorScorecardList({
         <section>
             <div className="section-header">
                 <div>
-                    <p className="section-label">
-                        Supplier Evaluation
-                    </p>
+                    <p className="section-label">Supplier Evaluation</p>
 
                     <h2>Vendor Scorecards</h2>
                 </div>
-
             </div>
 
             <div className="scorecard-period-filter">
@@ -47,26 +41,16 @@ function VendorScorecardList({
                     id="scorecardEvaluationPeriod"
                     value={evaluationPeriod}
                     onChange={(event) =>
-                        onEvaluationPeriodChange(
-                            event.target.value,
-                        )
+                        onEvaluationPeriodChange(event.target.value)
                     }
                 >
-                    <option value="30">
-                        Last 30 Days
-                    </option>
+                    <option value="30">Last 30 Days</option>
 
-                    <option value="90">
-                        Last 90 Days
-                    </option>
+                    <option value="90">Last 90 Days</option>
 
-                    <option value="180">
-                        Last 180 Days
-                    </option>
+                    <option value="180">Last 180 Days</option>
 
-                    <option value="custom">
-                        Custom
-                    </option>
+                    <option value="custom">Custom</option>
                 </select>
 
                 {evaluationPeriod === "custom" ? (
@@ -75,9 +59,7 @@ function VendorScorecardList({
                             type="date"
                             value={customStartDate}
                             onChange={(event) =>
-                                onCustomStartDateChange(
-                                    event.target.value,
-                                )
+                                onCustomStartDateChange(event.target.value)
                             }
                         />
 
@@ -87,9 +69,7 @@ function VendorScorecardList({
                             type="date"
                             value={customEndDate}
                             onChange={(event) =>
-                                onCustomEndDateChange(
-                                    event.target.value,
-                                )
+                                onCustomEndDateChange(event.target.value)
                             }
                         />
                     </div>
@@ -103,9 +83,7 @@ function VendorScorecardList({
             </div>
 
             {scorecards.length === 0 ? (
-                <p className="empty-message">
-                    No scorecards available.
-                </p>
+                <p className="empty-message">No scorecards available.</p>
             ) : (
                 <div className="table-container">
                     <table>
@@ -114,17 +92,9 @@ function VendorScorecardList({
                                 <th>Vendor</th>
                                 <th>Delivery</th>
                                 <th>Quality</th>
-                                <th>
-                                    Cost &amp; Commercial
-                                </th>
-                                <th>
-                                    Service &amp;
-                                    Responsiveness
-                                </th>
-                                <th>
-                                    Compliance &amp;
-                                    Reliability
-                                </th>
+                                <th>Cost &amp; Commercial</th>
+                                <th>Service &amp; Responsiveness</th>
+                                <th>Compliance &amp; Reliability</th>
                                 <th>Overall</th>
                                 <th>Rating</th>
                                 <th>Comments</th>
@@ -135,69 +105,40 @@ function VendorScorecardList({
                         <tbody>
                             {scorecards.map((scorecard) => {
                                 const scorecardId =
-                                    scorecard.id ||
-                                    scorecard._id;
+                                    scorecard.id || scorecard._id;
 
                                 const isExpanded =
-                                    expandedScorecardId ===
-                                    scorecardId;
+                                    expandedScorecardId === scorecardId;
 
                                 const rating =
                                     scorecard.performanceRating ||
                                     "Not Enough Data";
 
                                 const orderEvidence =
-                                    scorecard.orderEvidence ||
-                                    [];
+                                    scorecard.orderEvidence || [];
 
                                 return (
-                                    <Fragment
-                                        key={scorecardId}
-                                    >
+                                    <Fragment key={scorecardId}>
                                         <tr>
                                             <td>
                                                 <strong>
-                                                    {
-                                                        scorecard.vendorName
-                                                    }
+                                                    {scorecard.vendorName}
                                                 </strong>
                                             </td>
 
-                                            <td>
-                                                {
-                                                    scorecard.deliveryScore
-                                                }
-                                            </td>
+                                            <td>{scorecard.deliveryScore}</td>
 
-                                            <td>
-                                                {
-                                                    scorecard.qualityScore
-                                                }
-                                            </td>
+                                            <td>{scorecard.qualityScore}</td>
 
-                                            <td>
-                                                {
-                                                    scorecard.costScore
-                                                }
-                                            </td>
+                                            <td>{scorecard.costScore}</td>
 
-                                            <td>
-                                                {
-                                                    scorecard.serviceScore
-                                                }
-                                            </td>
+                                            <td>{scorecard.serviceScore}</td>
 
-                                            <td>
-                                                {
-                                                    scorecard.complianceScore
-                                                }
-                                            </td>
+                                            <td>{scorecard.complianceScore}</td>
 
                                             <td>
                                                 <strong>
-                                                    {
-                                                        scorecard.overallScore
-                                                    }
+                                                    {scorecard.overallScore}
                                                 </strong>
                                             </td>
 
@@ -205,19 +146,13 @@ function VendorScorecardList({
                                                 <span
                                                     className={`badge rating-${rating
                                                         .toLowerCase()
-                                                        .replace(
-                                                            /\s+/g,
-                                                            "-",
-                                                        )}`}
+                                                        .replace(/\s+/g, "-")}`}
                                                 >
                                                     {rating}
                                                 </span>
                                             </td>
 
-                                            <td>
-                                                {scorecard.comments ||
-                                                    "-"}
-                                            </td>
+                                            <td>{scorecard.comments || "-"}</td>
 
                                             <td>
                                                 <div className="table-actions">
@@ -275,9 +210,8 @@ function VendorScorecardList({
                                                                 <p>
                                                                     Purchase
                                                                     orders
-                                                                    included
-                                                                    in the
-                                                                    selected
+                                                                    included in
+                                                                    the selected
                                                                     evaluation
                                                                     period.
                                                                 </p>
@@ -289,24 +223,20 @@ function VendorScorecardList({
                                                                 }{" "}
                                                                 PO
                                                                 {orderEvidence.length ===
-                                                                    1
+                                                                1
                                                                     ? ""
                                                                     : "s"}
                                                             </span>
                                                         </div>
 
                                                         {orderEvidence.length ===
-                                                            0 ? (
+                                                        0 ? (
                                                             <p className="empty-message">
-                                                                No
-                                                                purchase
-                                                                order
-                                                                data is
-                                                                available
-                                                                for this
-                                                                vendor
-                                                                during
-                                                                the
+                                                                No purchase
+                                                                order data is
+                                                                available for
+                                                                this vendor
+                                                                during the
                                                                 selected
                                                                 evaluation
                                                                 period.
@@ -387,7 +317,7 @@ function VendorScorecardList({
 
                                                                                     <td>
                                                                                         {evidence.fillRate ===
-                                                                                            null
+                                                                                        null
                                                                                             ? "N/A"
                                                                                             : `${evidence.fillRate}%`}
                                                                                     </td>
@@ -477,15 +407,11 @@ VendorScorecardList.propTypes = {
                     ]),
                     poNumber: PropTypes.string,
                     itemName: PropTypes.string,
-                    expectedDeliveryDate:
-                        PropTypes.string,
-                    actualDeliveryDate:
-                        PropTypes.string,
-                    deliveryStatus:
-                        PropTypes.string,
+                    expectedDeliveryDate: PropTypes.string,
+                    actualDeliveryDate: PropTypes.string,
+                    deliveryStatus: PropTypes.string,
                     fillRate: PropTypes.number,
-                    qualityStatus:
-                        PropTypes.string,
+                    qualityStatus: PropTypes.string,
                     impact: PropTypes.string,
                 }),
             ),
@@ -502,12 +428,9 @@ VendorScorecardList.propTypes = {
     customStartDate: PropTypes.string.isRequired,
     customEndDate: PropTypes.string.isRequired,
 
-    onEvaluationPeriodChange:
-        PropTypes.func.isRequired,
-    onCustomStartDateChange:
-        PropTypes.func.isRequired,
-    onCustomEndDateChange:
-        PropTypes.func.isRequired,
+    onEvaluationPeriodChange: PropTypes.func.isRequired,
+    onCustomStartDateChange: PropTypes.func.isRequired,
+    onCustomEndDateChange: PropTypes.func.isRequired,
 
     onEditScorecard: PropTypes.func.isRequired,
     onDeleteScorecard: PropTypes.func.isRequired,

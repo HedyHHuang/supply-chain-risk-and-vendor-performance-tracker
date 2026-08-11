@@ -46,7 +46,7 @@
     box-sizing: border-box;
 }
 
-.auto-score-box>span {
+.auto-score-box > span {
     font-weight: 600;
 }
 
@@ -122,4 +122,9 @@
     color: #b91c1c;
     font-size: 14px;
     line-height: 1.4;
+}
+
+.auto-score-title {
+    margin: 0;
+    font-weight: 600;
 }

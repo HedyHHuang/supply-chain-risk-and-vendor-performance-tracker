@@ -4,7 +4,7 @@
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: "Inter", sans-serif;
     background: #f4f6f8;
     color: #1f2933;
 }
@@ -63,7 +63,6 @@ button {
 }
 
 @media (max-width: 850px) {
-
     .orders-layout,
     .scorecards-layout {
         grid-template-columns: 1fr;

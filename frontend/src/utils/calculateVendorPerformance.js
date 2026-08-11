@@ -5,9 +5,7 @@ function parseDate(dateValue) {
 
     const date = new Date(`${dateValue}T00:00:00`);
 
-    return Number.isNaN(date.getTime())
-        ? null
-        : date;
+    return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function roundScore(value) {
@@ -20,8 +18,7 @@ export function calculateVendorPerformance(
     startDate,
     endDate,
 ) {
-    const normalizedVendorName =
-        vendorName?.trim().toLowerCase();
+    const normalizedVendorName = vendorName?.trim().toLowerCase();
 
     const start = parseDate(startDate);
     const end = parseDate(endDate);
@@ -38,18 +35,12 @@ export function calculateVendorPerformance(
     }
 
     const vendorOrders = orders.filter((order) => {
-        const orderVendorName =
-            order.vendorName
-                ?.trim()
-                .toLowerCase();
+        const orderVendorName = order.vendorName?.trim().toLowerCase();
 
-        const expectedDate = parseDate(
-            order.expectedDeliveryDate,
-        );
+        const expectedDate = parseDate(order.expectedDeliveryDate);
 
         return (
-            orderVendorName ===
-            normalizedVendorName &&
+            orderVendorName === normalizedVendorName &&
             expectedDate &&
             expectedDate >= start &&
             expectedDate <= end
@@ -60,120 +51,65 @@ export function calculateVendorPerformance(
     // Delivery: On-Time Rate
     // -------------------------
 
-    const deliveryEligibleOrders =
-        vendorOrders.filter((order) => {
-            const expectedDate = parseDate(
-                order.expectedDeliveryDate,
-            );
+    const deliveryEligibleOrders = vendorOrders.filter((order) => {
+        const expectedDate = parseDate(order.expectedDeliveryDate);
 
-            const actualDate = parseDate(
-                order.actualDeliveryDate,
-            );
+        const actualDate = parseDate(order.actualDeliveryDate);
 
-            // Delivered orders can be evaluated
-            if (actualDate) {
-                return true;
-            }
+        // Delivered orders can be evaluated
+        if (actualDate) {
+            return true;
+        }
 
-            // Not delivered yet, but already past
-            // the promised date = late
-            return (
-                expectedDate &&
-                expectedDate < today
-            );
-        });
+        // Not delivered yet, but already past
+        // the promised date = late
+        return expectedDate && expectedDate < today;
+    });
 
-    const onTimeOrders =
-        deliveryEligibleOrders.filter(
-            (order) => {
-                const expectedDate =
-                    parseDate(
-                        order.expectedDeliveryDate,
-                    );
+    const onTimeOrders = deliveryEligibleOrders.filter((order) => {
+        const expectedDate = parseDate(order.expectedDeliveryDate);
 
-                const actualDate =
-                    parseDate(
-                        order.actualDeliveryDate,
-                    );
+        const actualDate = parseDate(order.actualDeliveryDate);
 
-                return (
-                    actualDate &&
-                    expectedDate &&
-                    actualDate <= expectedDate
-                );
-            },
-        );
+        return actualDate && expectedDate && actualDate <= expectedDate;
+    });
 
     const onTimeRate =
         deliveryEligibleOrders.length > 0
-            ? (onTimeOrders.length /
-                deliveryEligibleOrders.length) *
-            100
+            ? (onTimeOrders.length / deliveryEligibleOrders.length) * 100
             : null;
 
     // -------------------------
     // Delivery: Fill Rate
     // -------------------------
 
-    const quantityEligibleOrders =
-        vendorOrders.filter((order) => {
-            const orderedQuantity = Number(
-                order.orderedQuantity,
-            );
+    const quantityEligibleOrders = vendorOrders.filter((order) => {
+        const orderedQuantity = Number(order.orderedQuantity);
 
-            const receivedQuantity = Number(
-                order.receivedQuantity,
-            );
+        const receivedQuantity = Number(order.receivedQuantity);
 
-            return (
-                parseDate(
-                    order.actualDeliveryDate,
-                ) &&
-                orderedQuantity > 0 &&
-                Number.isFinite(
-                    receivedQuantity,
-                )
-            );
-        });
-
-    const totalOrdered =
-        quantityEligibleOrders.reduce(
-            (sum, order) =>
-                sum +
-                Number(
-                    order.orderedQuantity,
-                ),
-            0,
+        return (
+            parseDate(order.actualDeliveryDate) &&
+            orderedQuantity > 0 &&
+            Number.isFinite(receivedQuantity)
         );
+    });
 
-    const totalReceived =
-        quantityEligibleOrders.reduce(
-            (sum, order) => {
-                const ordered = Number(
-                    order.orderedQuantity,
-                );
+    const totalOrdered = quantityEligibleOrders.reduce(
+        (sum, order) => sum + Number(order.orderedQuantity),
+        0,
+    );
 
-                const received = Number(
-                    order.receivedQuantity,
-                );
+    const totalReceived = quantityEligibleOrders.reduce((sum, order) => {
+        const ordered = Number(order.orderedQuantity);
 
-                return (
-                    sum +
-                    Math.min(
-                        received,
-                        ordered,
-                    )
-                );
-            },
-            0,
-        );
+        const received = Number(order.receivedQuantity);
+
+        return sum + Math.min(received, ordered);
+    }, 0);
 
     const fillRate =
-        totalOrdered > 0
-            ? (totalReceived /
-                totalOrdered) *
-            100
-            : null;
+        totalOrdered > 0 ? (totalReceived / totalOrdered) * 100 : null;
 
     // Delivery Score:
     // On-Time Rate 70%
@@ -181,81 +117,50 @@ export function calculateVendorPerformance(
 
     let deliveryScore = null;
 
-    if (
-        onTimeRate !== null &&
-        fillRate !== null
-    ) {
-        deliveryScore = roundScore(
-            onTimeRate * 0.7 +
-            fillRate * 0.3,
-        );
+    if (onTimeRate !== null && fillRate !== null) {
+        deliveryScore = roundScore(onTimeRate * 0.7 + fillRate * 0.3);
     } else if (onTimeRate !== null) {
-        deliveryScore =
-            roundScore(onTimeRate);
+        deliveryScore = roundScore(onTimeRate);
     }
 
     // -------------------------
     // Quality
     // -------------------------
 
-    const deliveredOrders =
-        vendorOrders.filter((order) =>
-            parseDate(
-                order.actualDeliveryDate,
-            ),
-        );
+    const deliveredOrders = vendorOrders.filter((order) =>
+        parseDate(order.actualDeliveryDate),
+    );
 
-    const qualityIssueOrders =
-        deliveredOrders.filter(
-            (order) =>
-                order.issueType
-                    ?.trim()
-                    .toLowerCase() ===
-                "quality issue",
-        );
+    const qualityIssueOrders = deliveredOrders.filter(
+        (order) => order.issueType?.trim().toLowerCase() === "quality issue",
+    );
 
     const qualityScore =
         deliveredOrders.length > 0
             ? roundScore(
-                ((deliveredOrders.length -
-                    qualityIssueOrders.length) /
-                    deliveredOrders.length) *
-                100,
-            )
+                  ((deliveredOrders.length - qualityIssueOrders.length) /
+                      deliveredOrders.length) *
+                      100,
+              )
             : null;
     // -------------------------
     // PO Performance Evidence
     // -------------------------
 
     const orderEvidence = vendorOrders.map((order) => {
-        const expectedDate = parseDate(
-            order.expectedDeliveryDate,
-        );
+        const expectedDate = parseDate(order.expectedDeliveryDate);
 
-        const actualDate = parseDate(
-            order.actualDeliveryDate,
-        );
+        const actualDate = parseDate(order.actualDeliveryDate);
 
-        const orderedQuantity = Number(
-            order.orderedQuantity,
-        );
+        const orderedQuantity = Number(order.orderedQuantity);
 
-        const receivedQuantity = Number(
-            order.receivedQuantity,
-        );
+        const receivedQuantity = Number(order.receivedQuantity);
 
         let deliveryStatus = "Pending";
 
         if (actualDate && expectedDate) {
-            deliveryStatus =
-                actualDate <= expectedDate
-                    ? "On Time"
-                    : "Late";
-        } else if (
-            !actualDate &&
-            expectedDate &&
-            expectedDate < today
-        ) {
+            deliveryStatus = actualDate <= expectedDate ? "On Time" : "Late";
+        } else if (!actualDate && expectedDate && expectedDate < today) {
             deliveryStatus = "Overdue";
         }
 
@@ -267,20 +172,14 @@ export function calculateVendorPerformance(
             Number.isFinite(receivedQuantity)
         ) {
             orderFillRate = roundScore(
-                (Math.min(
-                    receivedQuantity,
-                    orderedQuantity,
-                ) /
+                (Math.min(receivedQuantity, orderedQuantity) /
                     orderedQuantity) *
-                100,
+                    100,
             );
         }
 
         const hasQualityIssue =
-            order.issueType
-                ?.trim()
-                .toLowerCase() ===
-            "quality issue";
+            order.issueType?.trim().toLowerCase() === "quality issue";
 
         let qualityStatus = "Pending";
 
@@ -293,18 +192,11 @@ export function calculateVendorPerformance(
         let impact = "Pending";
 
         const hasNegativeDelivery =
-            deliveryStatus === "Late" ||
-            deliveryStatus === "Overdue";
+            deliveryStatus === "Late" || deliveryStatus === "Overdue";
 
-        const hasQuantityIssue =
-            orderFillRate !== null &&
-            orderFillRate < 100;
+        const hasQuantityIssue = orderFillRate !== null && orderFillRate < 100;
 
-        if (
-            hasNegativeDelivery ||
-            hasQuantityIssue ||
-            hasQualityIssue
-        ) {
+        if (hasNegativeDelivery || hasQuantityIssue || hasQualityIssue) {
             impact = "Negative";
         } else if (
             actualDate &&
@@ -320,17 +212,13 @@ export function calculateVendorPerformance(
             poNumber: order.poNumber,
             itemName: order.itemName,
 
-            expectedDeliveryDate:
-                order.expectedDeliveryDate,
+            expectedDeliveryDate: order.expectedDeliveryDate,
 
-            actualDeliveryDate:
-                order.actualDeliveryDate || "",
+            actualDeliveryDate: order.actualDeliveryDate || "",
 
-            orderedQuantity:
-                order.orderedQuantity,
+            orderedQuantity: order.orderedQuantity,
 
-            receivedQuantity:
-                order.receivedQuantity,
+            receivedQuantity: order.receivedQuantity,
 
             deliveryStatus,
             fillRate: orderFillRate,
@@ -341,8 +229,7 @@ export function calculateVendorPerformance(
     return {
         deliveryScore,
         qualityScore,
-        evaluatedOrderCount:
-            vendorOrders.length,
+        evaluatedOrderCount: vendorOrders.length,
         orderEvidence,
     };
 }
@@ -353,47 +240,32 @@ export function calculateDynamicScorecard(
     qualityScore,
 ) {
     function parseScore(value) {
-        if (
-            value === "" ||
-            value === null ||
-            value === undefined
-        ) {
+        if (value === "" || value === null || value === undefined) {
             return null;
         }
 
         const number = Number(value);
 
-        return Number.isFinite(number)
-            ? number
-            : null;
+        return Number.isFinite(number) ? number : null;
     }
 
-    const costScore = parseScore(
-        scorecard.costScore,
-    );
+    const costScore = parseScore(scorecard.costScore);
 
-    const serviceScore = parseScore(
-        scorecard.serviceScore,
-    );
+    const serviceScore = parseScore(scorecard.serviceScore);
 
-    const complianceScore = parseScore(
-        scorecard.complianceScore,
-    );
+    const complianceScore = parseScore(scorecard.complianceScore);
 
     const hasAllScores =
         Number.isFinite(deliveryScore) &&
         Number.isFinite(qualityScore) &&
         Number.isFinite(costScore) &&
         Number.isFinite(serviceScore) &&
-        Number.isFinite(
-            complianceScore,
-        );
+        Number.isFinite(complianceScore);
 
     if (!hasAllScores) {
         return {
             overallScore: null,
-            performanceRating:
-                "Not Enough Data",
+            performanceRating: "Not Enough Data",
         };
     }
 
@@ -414,8 +286,7 @@ export function calculateDynamicScorecard(
         serviceScore * 0.1 +
         complianceScore * 0.1;
 
-    const roundedOverall =
-        roundScore(overallScore);
+    const roundedOverall = roundScore(overallScore);
 
     // -------------------------
     // Performance Rating
@@ -430,8 +301,7 @@ export function calculateDynamicScorecard(
     } else if (roundedOverall >= 70) {
         performanceRating = "Fair";
     } else {
-        performanceRating =
-            "Needs Improvement";
+        performanceRating = "Needs Improvement";
     }
 
     return {

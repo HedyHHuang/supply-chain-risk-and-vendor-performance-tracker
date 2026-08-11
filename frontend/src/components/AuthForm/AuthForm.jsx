@@ -61,7 +61,8 @@ function AuthForm({ onLogin, onRegister }) {
 
                 <p className="auth-description">
                     Track purchase orders, identify supply chain risks, manage
-                    corrective actions, and review vendor performance in one place.
+                    corrective actions, and review vendor performance in one
+                    place.
                 </p>
 
                 <ul className="auth-features">
@@ -74,7 +75,9 @@ function AuthForm({ onLogin, onRegister }) {
             <section className="auth-card">
                 <form className="auth-form" onSubmit={handleSubmit}>
                     <p className="auth-form-label">
-                        {mode === "login" ? "Welcome back" : "Create your account"}
+                        {mode === "login"
+                            ? "Welcome back"
+                            : "Create your account"}
                     </p>
 
                     <h2>{mode === "login" ? "Login" : "Register"}</h2>
@@ -112,7 +115,9 @@ function AuthForm({ onLogin, onRegister }) {
                         value={formData.password}
                         onChange={handleChange}
                         autoComplete={
-                            mode === "login" ? "current-password" : "new-password"
+                            mode === "login"
+                                ? "current-password"
+                                : "new-password"
                         }
                         minLength="6"
                         required
