@@ -19,11 +19,15 @@ export async function createScorecard(scorecardData) {
         body: JSON.stringify(scorecardData),
     });
 
+    const data = await response.json();
+
     if (!response.ok) {
-        throw new Error("Failed to create scorecard.");
+        throw new Error(
+            data.message || "Failed to create scorecard.",
+        );
     }
 
-    return response.json();
+    return data;
 }
 
 export async function updateScorecard(scorecardData) {

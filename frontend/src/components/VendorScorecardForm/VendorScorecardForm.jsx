@@ -2,26 +2,37 @@ import { useState } from "react";
 import PropTypes from "prop-types";
 import "./VendorScorecardForm.css";
 
-const emptyFormData = {
-    vendorName: "",
-    deliveryScore: "",
-    qualityScore: "",
-    communicationScore: "",
-    responsivenessScore: "",
-    costScore: "",
-    comments: "",
-    correctiveAction: "",
-};
+function createEmptyFormData() {
+    return {
+        vendorName: "",
+        costScore: "",
+        serviceScore: "",
+        complianceScore: "",
+        comments: "",
+        correctiveAction: "",
+    };
+}
 
 function VendorScorecardForm({
     editingScorecard,
+    orders,
+    scorecardError,
     onAddScorecard,
     onUpdateScorecard,
     onCancelEdit,
 }) {
-    const [formData, setFormData] = useState(
-        editingScorecard ?? emptyFormData,
-    );
+    const [formData, setFormData] = useState(() => ({
+        ...createEmptyFormData(),
+        ...(editingScorecard ?? {}),
+    }));
+
+    const vendorNames = [
+        ...new Set(
+            orders
+                .map((order) => order.vendorName?.trim())
+                .filter(Boolean),
+        ),
+    ].sort((a, b) => a.localeCompare(b));
 
     function handleChange(event) {
         const { name, value } = event.target;
@@ -32,85 +43,130 @@ function VendorScorecardForm({
         }));
     }
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
-        if (editingScorecard) {
-            onUpdateScorecard(formData);
-        } else {
-            onAddScorecard(formData);
-        }
+        try {
+            if (editingScorecard) {
+                await onUpdateScorecard(formData);
+            } else {
+                await onAddScorecard(formData);
+            }
 
-        setFormData(emptyFormData);
+            setFormData(createEmptyFormData());
+        } catch {
+            // Keep form data when submission fails.
+        }
     }
 
     function handleCancel() {
-        setFormData(emptyFormData);
+        setFormData(createEmptyFormData());
         onCancelEdit();
     }
 
     return (
-        <form className="vendor-scorecard-form" onSubmit={handleSubmit}>
-            <h2>{editingScorecard ? "Edit Vendor Scorecard" : "Add Vendor Scorecard"}</h2>
+        <form
+            className="vendor-scorecard-form"
+            onSubmit={handleSubmit}
+        >
+            <h2>
+                {editingScorecard
+                    ? "Edit Vendor Scorecard"
+                    : "Add Vendor Scorecard"}
+            </h2>
 
-            <label htmlFor="scorecardVendorName">Vendor Name</label>
+            <label htmlFor="scorecardVendorName">
+                Vendor Name
+            </label>
+
             <input
                 id="scorecardVendorName"
                 name="vendorName"
+                list={
+                    editingScorecard
+                        ? undefined
+                        : "vendor-options"
+                }
                 value={formData.vendorName}
                 onChange={handleChange}
+                placeholder="Search or enter a vendor"
+                autoComplete="off"
+                readOnly={Boolean(editingScorecard)}
                 required
             />
 
-            <label htmlFor="deliveryScore">Delivery Score</label>
-            <input
-                id="deliveryScore"
-                name="deliveryScore"
-                type="number"
-                min="0"
-                max="100"
-                value={formData.deliveryScore}
-                onChange={handleChange}
-                required
-            />
+            {!editingScorecard && (
+                <datalist id="vendor-options">
+                    {vendorNames.map((vendorName) => (
+                        <option
+                            key={vendorName}
+                            value={vendorName}
+                        />
+                    ))}
+                </datalist>
+            )}
 
-            <label htmlFor="qualityScore">Quality Score</label>
-            <input
-                id="qualityScore"
-                name="qualityScore"
-                type="number"
-                min="0"
-                max="100"
-                value={formData.qualityScore}
-                onChange={handleChange}
-                required
-            />
+            {scorecardError && (
+                <p className="scorecard-error">
+                    {scorecardError}
+                </p>
+            )}
 
-            <label htmlFor="communicationScore">Communication Score</label>
-            <input
-                id="communicationScore"
-                name="communicationScore"
-                type="number"
-                min="0"
-                max="100"
-                value={formData.communicationScore}
-                onChange={handleChange}
-                required
-            />
+            <label>Delivery Score</label>
 
-            <label htmlFor="responsivenessScore">Responsiveness Score</label>
-            <input
-                id="responsivenessScore"
-                name="responsivenessScore"
-                type="number"
-                min="0"
-                max="100"
-                value={formData.responsivenessScore}
-                onChange={handleChange}
-                required
-            />
+            <div className="auto-score-box">
+                <span>AUTO</span>
 
-            <label htmlFor="costScore">Cost Score</label>
+                <div className="score-info">
+                    <button
+                        type="button"
+                        className="score-info-button"
+                        aria-label="About Delivery Score"
+                    >
+                        i
+                    </button>
+
+                    <div
+                        className="score-tooltip"
+                        role="tooltip"
+                    >
+                        Automatically calculated from
+                        on-time delivery and quantity
+                        fulfillment for the selected
+                        evaluation period.
+                    </div>
+                </div>
+            </div>
+
+            <label>Quality Score</label>
+
+            <div className="auto-score-box">
+                <span>AUTO</span>
+
+                <div className="score-info">
+                    <button
+                        type="button"
+                        className="score-info-button"
+                        aria-label="About Quality Score"
+                    >
+                        i
+                    </button>
+
+                    <div
+                        className="score-tooltip"
+                        role="tooltip"
+                    >
+                        Automatically calculated from
+                        purchase order quality performance
+                        for the selected evaluation period.
+                    </div>
+                </div>
+            </div>
+
+            <label htmlFor="costScore">
+                Cost &amp; Commercial Score
+            </label>
+
             <input
                 id="costScore"
                 name="costScore"
@@ -122,7 +178,40 @@ function VendorScorecardForm({
                 required
             />
 
-            <label htmlFor="comments">Comments</label>
+            <label htmlFor="serviceScore">
+                Service &amp; Responsiveness Score
+            </label>
+
+            <input
+                id="serviceScore"
+                name="serviceScore"
+                type="number"
+                min="0"
+                max="100"
+                value={formData.serviceScore}
+                onChange={handleChange}
+                required
+            />
+
+            <label htmlFor="complianceScore">
+                Compliance &amp; Reliability Score
+            </label>
+
+            <input
+                id="complianceScore"
+                name="complianceScore"
+                type="number"
+                min="0"
+                max="100"
+                value={formData.complianceScore}
+                onChange={handleChange}
+                required
+            />
+
+            <label htmlFor="comments">
+                Comments
+            </label>
+
             <textarea
                 id="comments"
                 name="comments"
@@ -130,7 +219,10 @@ function VendorScorecardForm({
                 onChange={handleChange}
             />
 
-            <label htmlFor="scorecardCorrectiveAction">Corrective Action</label>
+            <label htmlFor="scorecardCorrectiveAction">
+                Corrective Action
+            </label>
+
             <textarea
                 id="scorecardCorrectiveAction"
                 name="correctiveAction"
@@ -139,11 +231,16 @@ function VendorScorecardForm({
             />
 
             <button type="submit">
-                {editingScorecard ? "Update Scorecard" : "Add Scorecard"}
+                {editingScorecard
+                    ? "Update Scorecard"
+                    : "Add Scorecard"}
             </button>
 
             {editingScorecard && (
-                <button type="button" onClick={handleCancel}>
+                <button
+                    type="button"
+                    onClick={handleCancel}
+                >
                     Cancel
                 </button>
             )}
@@ -152,19 +249,37 @@ function VendorScorecardForm({
 }
 
 VendorScorecardForm.propTypes = {
+    orders: PropTypes.arrayOf(
+        PropTypes.shape({
+            vendorName: PropTypes.string,
+        }),
+    ).isRequired,
+
     editingScorecard: PropTypes.shape({
         id: PropTypes.string.isRequired,
         vendorName: PropTypes.string.isRequired,
-        deliveryScore: PropTypes.string.isRequired,
-        qualityScore: PropTypes.string.isRequired,
-        communicationScore: PropTypes.string.isRequired,
-        responsivenessScore: PropTypes.string.isRequired,
-        costScore: PropTypes.string.isRequired,
-        overallScore: PropTypes.number.isRequired,
-        performanceRating: PropTypes.string.isRequired,
+
+        costScore: PropTypes.oneOfType([
+            PropTypes.string,
+            PropTypes.number,
+        ]),
+
+        serviceScore: PropTypes.oneOfType([
+            PropTypes.string,
+            PropTypes.number,
+        ]),
+
+        complianceScore: PropTypes.oneOfType([
+            PropTypes.string,
+            PropTypes.number,
+        ]),
+
         comments: PropTypes.string,
         correctiveAction: PropTypes.string,
     }),
+
+    scorecardError: PropTypes.string.isRequired,
+
     onAddScorecard: PropTypes.func.isRequired,
     onUpdateScorecard: PropTypes.func.isRequired,
     onCancelEdit: PropTypes.func.isRequired,

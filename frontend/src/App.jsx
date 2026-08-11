@@ -1,3 +1,7 @@
+import {
+  calculateVendorPerformance,
+  calculateDynamicScorecard,
+} from "./utils/calculateVendorPerformance";
 import { useEffect, useState } from "react";
 import "./App.css";
 import Pagination from "./components/Pagination/Pagination";
@@ -11,7 +15,7 @@ import {
 import AuthForm from "./components/AuthForm/AuthForm";
 
 import { calculateRisk } from "./utils/calculateRisk";
-import { calculateScorecard } from "./utils/calculateScorecard";
+
 
 import {
   createOrder,
@@ -36,6 +40,25 @@ import VendorScorecardForm from "./components/VendorScorecardForm/VendorScorecar
 import VendorScorecardList from "./components/VendorScorecardList/VendorScorecardList";
 import ScorecardFilters from "./components/ScorecardFilters/ScorecardFilters";
 
+function formatDateForInput(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function getEvaluationDates(days) {
+  const endDate = new Date();
+  const startDate = new Date();
+
+  startDate.setDate(startDate.getDate() - days);
+
+  return {
+    startDate: formatDateForInput(startDate),
+    endDate: formatDateForInput(endDate),
+  };
+}
 function App() {
   const [currentPage, setCurrentPage] = useState("orders");
 
@@ -45,6 +68,7 @@ function App() {
 
   const [scorecards, setScorecards] = useState([]);
   const [editingScorecard, setEditingScorecard] = useState(null);
+  const [scorecardError, setScorecardError] = useState("");
 
   const [filters, setFilters] = useState({
     vendorName: "",
@@ -58,10 +82,66 @@ function App() {
 
   const [scorecardPage, setScorecardPage] = useState(1);
   const [scorecardPageSize, setScorecardPageSize] = useState(10);
+  const [scorecardEvaluationPeriod, setScorecardEvaluationPeriod] =
+    useState("90");
+
+  const [scorecardCustomStartDate, setScorecardCustomStartDate] =
+    useState("");
+
+  const [scorecardCustomEndDate, setScorecardCustomEndDate] =
+    useState("");
   const [scorecardFilters, setScorecardFilters] = useState({
     vendorName: "",
     performanceRating: "",
   });
+
+  const scorecardEvaluationDates =
+    scorecardEvaluationPeriod === "custom"
+      ? {
+        startDate: scorecardCustomStartDate,
+        endDate: scorecardCustomEndDate,
+      }
+      : getEvaluationDates(
+        Number(scorecardEvaluationPeriod),
+      );
+  const scorecardsWithAutoScores = scorecards.map(
+    (scorecard) => {
+      const performance =
+        calculateVendorPerformance(
+          scorecard.vendorName,
+          orders,
+          scorecardEvaluationDates.startDate,
+          scorecardEvaluationDates.endDate,
+        );
+
+      const dynamicScorecard =
+        calculateDynamicScorecard(
+          scorecard,
+          performance.deliveryScore,
+          performance.qualityScore,
+        );
+
+      return {
+        ...scorecard,
+
+        deliveryScore:
+          performance.deliveryScore ?? "N/A",
+
+        qualityScore:
+          performance.qualityScore ?? "N/A",
+
+        overallScore:
+          dynamicScorecard.overallScore ?? "N/A",
+
+        performanceRating:
+          dynamicScorecard.performanceRating,
+
+        evaluatedOrderCount:
+          performance.evaluatedOrderCount,
+        orderEvidence: performance.orderEvidence,
+      };
+    },
+  );
 
   useEffect(() => {
     async function checkAuthentication() {
@@ -177,18 +257,38 @@ function App() {
 
     setOrderPage(1);
   }
-
   async function handleAddScorecard(scorecardData) {
     try {
-      const calculatedData = calculateScorecard(scorecardData);
+      setScorecardError("");
 
       const newScorecard = {
         id: crypto.randomUUID(),
-        ...scorecardData,
-        ...calculatedData,
+
+        vendorName:
+          scorecardData.vendorName.trim(),
+
+        costScore: Number(
+          scorecardData.costScore,
+        ),
+
+        serviceScore: Number(
+          scorecardData.serviceScore,
+        ),
+
+        complianceScore: Number(
+          scorecardData.complianceScore,
+        ),
+
+        comments:
+          scorecardData.comments?.trim() || "",
+
+        correctiveAction:
+          scorecardData.correctiveAction?.trim() ||
+          "",
       };
 
-      const savedScorecard = await createScorecard(newScorecard);
+      const savedScorecard =
+        await createScorecard(newScorecard);
 
       setScorecards((previousScorecards) => [
         ...previousScorecards,
@@ -196,6 +296,13 @@ function App() {
       ]);
     } catch (error) {
       console.error(error);
+
+      setScorecardError(
+        error.message ||
+        "Unable to add vendor scorecard.",
+      );
+
+      throw error;
     }
   }
 
@@ -205,14 +312,36 @@ function App() {
 
   async function handleUpdateScorecard(scorecardData) {
     try {
-      const calculatedData = calculateScorecard(scorecardData);
-
       const updatedScorecardData = {
-        ...scorecardData,
-        ...calculatedData,
+        id: scorecardData.id,
+
+        vendorName:
+          scorecardData.vendorName.trim(),
+
+        costScore: Number(
+          scorecardData.costScore,
+        ),
+
+        serviceScore: Number(
+          scorecardData.serviceScore,
+        ),
+
+        complianceScore: Number(
+          scorecardData.complianceScore,
+        ),
+
+        comments:
+          scorecardData.comments?.trim() || "",
+
+        correctiveAction:
+          scorecardData.correctiveAction?.trim() ||
+          "",
       };
 
-      const savedScorecard = await updateScorecard(updatedScorecardData);
+      const savedScorecard =
+        await updateScorecard(
+          updatedScorecardData,
+        );
 
       setScorecards((previousScorecards) =>
         previousScorecards.map((scorecard) =>
@@ -225,6 +354,13 @@ function App() {
       setEditingScorecard(null);
     } catch (error) {
       console.error(error);
+
+      setScorecardError(
+        error.message ||
+        "Unable to update vendor scorecard.",
+      );
+
+      throw error;
     }
   }
 
@@ -264,17 +400,18 @@ function App() {
 
     return matchesVendor && matchesRisk && matchesStatus;
   });
-  const filteredScorecards = scorecards.filter((scorecard) => {
-    const matchesVendor = scorecard.vendorName
-      .toLowerCase()
-      .includes(scorecardFilters.vendorName.toLowerCase());
+  const filteredScorecards =
+    scorecardsWithAutoScores.filter((scorecard) => {
+      const matchesVendor = scorecard.vendorName
+        .toLowerCase()
+        .includes(scorecardFilters.vendorName.toLowerCase());
 
-    const matchesRating =
-      scorecardFilters.performanceRating === "" ||
-      scorecard.performanceRating === scorecardFilters.performanceRating;
+      const matchesRating =
+        scorecardFilters.performanceRating === "" ||
+        scorecard.performanceRating === scorecardFilters.performanceRating;
 
-    return matchesVendor && matchesRating;
-  });
+      return matchesVendor && matchesRating;
+    });
   const orderStartIndex = (orderPage - 1) * orderPageSize;
   const paginatedOrders = filteredOrders.slice(
     orderStartIndex,
@@ -398,6 +535,8 @@ function App() {
               <VendorScorecardForm
                 key={editingScorecard?.id ?? "new-scorecard"}
                 editingScorecard={editingScorecard}
+                orders={orders}
+                scorecardError={scorecardError}
                 onAddScorecard={handleAddScorecard}
                 onUpdateScorecard={handleUpdateScorecard}
                 onCancelEdit={handleCancelScorecardEdit}
@@ -414,6 +553,22 @@ function App() {
             <div className="right-panel">
               <VendorScorecardList
                 scorecards={paginatedScorecards}
+                evaluationPeriod={scorecardEvaluationPeriod}
+                evaluationDates={scorecardEvaluationDates}
+                customStartDate={scorecardCustomStartDate}
+                customEndDate={scorecardCustomEndDate}
+                onEvaluationPeriodChange={(value) => {
+                  setScorecardEvaluationPeriod(value);
+                  setScorecardPage(1);
+                }}
+                onCustomStartDateChange={(value) => {
+                  setScorecardCustomStartDate(value);
+                  setScorecardPage(1);
+                }}
+                onCustomEndDateChange={(value) => {
+                  setScorecardCustomEndDate(value);
+                  setScorecardPage(1);
+                }}
                 onEditScorecard={handleEditScorecard}
                 onDeleteScorecard={handleDeleteScorecard}
               />

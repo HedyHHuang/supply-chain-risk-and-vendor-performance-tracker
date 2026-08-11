@@ -53,8 +53,32 @@ router.post("/", async (request, response) => {
         const database = await connectToDatabase();
         const scorecardsCollection = database.collection("scorecards");
 
+        const vendorName = request.body.vendorName?.trim();
+
+        if (!vendorName) {
+            return response.status(400).json({
+                message: "Vendor Name is required.",
+            });
+        }
+
+        const vendorKey = vendorName.toLowerCase();
+
+        const existingVendor = await scorecardsCollection.findOne({
+            vendorKey,
+        });
+
+        if (existingVendor) {
+            return response.status(409).json({
+                message:
+                    `Vendor ${vendorName} already has a scorecard. ` +
+                    "Please edit the existing vendor instead.",
+            });
+        }
+
         const newScorecard = {
             ...request.body,
+            vendorName,
+            vendorKey,
             createdAt: new Date(),
             updatedAt: new Date(),
         };
@@ -62,6 +86,12 @@ router.post("/", async (request, response) => {
         const existingScorecard = await scorecardsCollection.findOne({
             id: newScorecard.id,
         });
+
+        if (existingScorecard) {
+            return response.status(409).json({
+                message: "A scorecard with this ID already exists.",
+            });
+        }
 
         if (existingScorecard) {
             return response.status(409).json({
