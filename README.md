@@ -247,15 +247,53 @@ Users can:
 
 ## Installation
 
-Clone the repository:
+## Installation
+
+### Prerequisites
+
+- Node.js v18 or higher
+- npm
+- MongoDB Atlas account
+
+### Setup
 
 ```bash
 git clone https://github.com/HedyHHuang/supply-chain-risk-and-vendor-performance-tracker.git
 cd supply-chain-risk-and-vendor-performance-tracker
+npm install
+cd frontend && npm install && cd ..
+```
+
+### Environment Setup
+
+Create a `.env` file in the project root:
+
+```bash
+PORT=3000
+MONGO_URI=your_mongodb_connection_string
+SESSION_SECRET=your_secret_here
+```
+
+### Seed the Database
+
+```bash
+node backend/scripts/seedDatabase.js
+```
+
+### Running Locally
+
+```bash
+npm start
+```
+
+In a second terminal:
+
+```bash
+cd frontend && npm run dev
+```
 
 ## AI Usage Disclosure
 
 I used ChatGPT as a learning and debugging tool during this project. It helped me understand some React, Express, MongoDB, authentication, and deployment issues, and it also gave me suggestions when I was stuck.
 
 I reviewed and tested the code before using it in the project. The project idea, supply chain logic, vendor scorecard criteria, and final decisions were based on my own experience and understanding.
-```
